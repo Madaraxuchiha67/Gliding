@@ -1,0 +1,2070 @@
+local Players = game:GetService("Players")
+
+-- Ù†Ù†ØªØ¸Ø± Ù„ÙŠÙ† ÙŠØªØ¬Ù‡Ø² Ø§Ù„Ù„Ø§Ø¹Ø¨
+repeat task.wait() until Players.LocalPlayer
+
+local player = Players.LocalPlayer
+local success, result = pcall(function()
+    return player:GetMouse()
+end)
+
+local mouse = success and result or nil
+
+
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local SaveManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/SaveManager.lua"))()
+local InterfaceManager = loadstring(game:HttpGet("https://raw.githubusercontent.com/dawid-scripts/Fluent/master/Addons/InterfaceManager.lua"))()
+
+local Window = Fluent:CreateWindow({
+    Title = "Aotr:library",
+    SubTitle = "Attack on Titan: Revolution ( Paid Version )",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = false,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+local Tabs = {
+    Main = Window:AddTab({ Title = "Main", Icon = "" }),
+    Ts = Window:AddTab({ Title = "Thunder Spears", Icon = "" }),
+    Misc = Window:AddTab({ Title = "Misc", Icon = "" }),
+    Raids = Window:AddTab({ Title = "Raids", Icon = "" }),
+    Esp = Window:AddTab({ Title = "Titans Esp", Icon = "" }),
+    AutoMission = Window:AddTab({ Title = "Auto Mission" }),
+    Modifiers = Window:AddTab({ Title = "Modifiers" }),
+    Webhook = Window:AddTab({ Title = "Webhook", Icon = "" }),
+    Settings = Window:AddTab({ Title = "Settings", Icon = "" })
+}
+
+-- âœ… Ø¨Ø¹Ø¯Ù‡Ø§ Ø¹Ù„Ù‰ Ø·ÙˆÙ„ØŒ ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„Ù€ PlaceId ÙˆØ£Ø¶Ù� Mainmenu Ø¥Ø°Ø§ ÙƒÙ†Ø§ Ù�ÙŠ Ø§Ù„Ù…ÙƒØ§Ù† Ø§Ù„ØµØ­ÙŠØ­
+local allowedPlaceId = 13379208636
+
+if game.PlaceId == allowedPlaceId then
+        Tabs.Mainmenu = Window:AddTab({ Title = "Mainmenu", Icon = "" })
+
+        Tabs.Mainmenu:AddToggle("AutoRollToggle", {
+                Title = "Auto Roll",
+                Default = false,
+                Callback = function(state)
+                        ENABLED = state
+                end
+        })
+end
+
+--------------------------------------------------------------------------
+
+-- âœ… Toggle Ù„Ø¥Ø®Ù�Ø§Ø¡ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø¨Ø¹Ø¯ 10 Ø«ÙˆØ§Ù†ÙŠ
+getgenv().AutoHideAfterDelay = false
+
+Tabs.Misc:AddToggle("AutoHideAfter15s", {
+    Title = "Auto Hide UI (15s)",
+    Default = true,
+    Callback = function(state)
+        getgenv().AutoHideAfterDelay = state
+        if state then
+            task.delay(15, function()
+                if not getgenv().AutoHideAfterDelay then return end
+                getgenv().AutoHideUI = true
+
+                Window:Minimize()
+            end)
+        end
+    end
+})
+
+-- âœ… Ø¯Ø¹Ù… Ø§Ù„Ø¬ÙˆØ§Ù„: Ø§Ù„Ø¶ØºØ· Ù…Ø±ØªÙŠÙ† Ø¹Ù„Ù‰ Ø§Ù„Ø´Ø§Ø´Ø© Ù„Ù�ØªØ­/Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø©
+local UserInputService = game:GetService("UserInputService")
+local lastTap = 0
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.UserInputType == Enum.UserInputType.Touch then
+        local now = tick()
+        if now - lastTap <= 0.4 then
+            -- ØªÙ… Ø§Ù„Ø¶ØºØ· Ù…Ø±ØªÙŠÙ† Ø®Ù„Ø§Ù„ Ø£Ù‚Ù„ Ù…Ù† 0.4 Ø«Ø§Ù†ÙŠØ©
+            Window:Toggle()
+        end
+        lastTap = now
+    end
+end)
+
+
+Window:SelectTab(Tabs.Main)
+
+
+
+--============[ âš™ï¸�. Settings ]========--
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local interface = player:WaitForChild("PlayerGui"):WaitForChild("Interface")
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local VirtualInput = game:GetService("VirtualInputManager")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local retryRemote = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Remotes"):WaitForChild("GET")
+
+local TeleportService = game:GetService("TeleportService")
+
+local isFlying = false
+local bodyPos
+
+local LocalPlayer = Players.LocalPlayer
+
+local startDelay = 5
+
+--//==============================\\--
+--||      ðŸ‘‘ AUTO KILL TITANS     ||--
+--\\==============================//--
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+
+local POST = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Remotes"):WaitForChild("POST")
+
+local player = Players.LocalPlayer
+local hrp = player.Character or player.CharacterAdded:Wait()
+hrp = hrp:WaitForChild("HumanoidRootPart")
+local gui = player:WaitForChild("PlayerGui")
+
+local flySpeed = 250
+local flyHeight = 170
+local canHit = true
+local isFlying = false
+local moveMode = "Teleportation"
+local notificationsEnabled = true
+local notified = {}
+local titanKillCount = 0
+
+-- ðŸŸ¨ Ø¥Ø´Ø¹Ø§Ø± Ù…Ø·Ø§Ø¨Ù‚ Ù„Ù„ØµÙˆØ±Ø©
+local activeNotifs = {}
+
+function showKillNotification(count)
+        if not notificationsEnabled then return end
+
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "TitanNotif_" .. tick()
+        gui.ResetOnSpawn = false
+        gui.IgnoreGuiInset = true
+        gui.Parent = CoreGui
+
+        local frame = Instance.new("Frame")
+        frame.Size = UDim2.new(0, 190, 0, 75) -- â¬…ï¸� Ø¹Ø±Ø¶ = 190 / Ø·ÙˆÙ„ = 75
+        frame.Position = UDim2.new(1, 20, 0, 10 + (#activeNotifs * 80))
+        frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+        frame.BorderSizePixel = 2
+        frame.BorderColor3 = Color3.fromRGB(184, 164, 101)
+        frame.BackgroundTransparency = 0
+        frame.Parent = gui
+
+        -- âœ… Succesfully Hit Ù�ÙŠ Ù…Ù†ØªØµÙ� Ø§Ù„ÙŠØ³Ø§Ø±
+        local label = Instance.new("TextLabel", frame)
+        label.Size = UDim2.new(0.65, 0, 1, 0)
+        label.Position = UDim2.new(0, 5, 0, 0)
+        label.BackgroundTransparency = 1
+        label.Text = "Succesfully\nHit:"
+        label.TextColor3 = Color3.fromRGB(184, 164, 101)
+        label.Font = Enum.Font.Fantasy
+        label.TextScaled = true
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.TextYAlignment = Enum.TextYAlignment.Center
+
+        -- âœ… Ø§Ù„Ø¹Ø¯Ø§Ø¯ Ù�ÙˆÙ‚ ÙƒÙ„Ù…Ø© Titans Ø¨Ø§Ù„Ø¶Ø¨Ø·
+        local counter = Instance.new("TextLabel", frame)
+        counter.Size = UDim2.new(0, 60, 0.5, 0)
+        counter.Position = UDim2.new(1, -65, 0, 0)
+        counter.BackgroundTransparency = 1
+        counter.Text = tostring(count)
+        counter.TextColor3 = Color3.fromRGB(255, 255, 255)
+        counter.Font = Enum.Font.Fantasy
+        counter.TextScaled = true
+        counter.TextXAlignment = Enum.TextXAlignment.Right
+        counter.TextYAlignment = Enum.TextYAlignment.Bottom
+
+        -- âœ… Titans Ù�ÙŠ Ø§Ù„Ø²Ø§ÙˆÙŠØ© Ø§Ù„ÙŠÙ…Ù†Ù‰ Ø§Ù„Ø³Ù�Ù„ÙŠØ©
+        local big = Instance.new("TextLabel", frame)
+        big.Size = UDim2.new(0.6, 0, 0.5, 0)
+        big.Position = UDim2.new(1, -115, 0.5, 0)
+        big.BackgroundTransparency = 1
+        big.Text = "Titans"
+        big.TextColor3 = Color3.fromRGB(255, 255, 255)
+        big.Font = Enum.Font.Fantasy
+        big.TextScaled = true
+        big.TextXAlignment = Enum.TextXAlignment.Right
+        big.TextYAlignment = Enum.TextYAlignment.Top
+
+        table.insert(activeNotifs, gui)
+
+        TweenService:Create(frame, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+                Position = UDim2.new(1, -210, 0, 10 + ((#activeNotifs - 1) * 80))
+        }):Play()
+
+        task.delay(5, function()
+                TweenService:Create(frame, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {
+                        Position = UDim2.new(1, 20, frame.Position.Y.Scale, frame.Position.Y.Offset),
+                        BackgroundTransparency = 1
+                }):Play()
+                task.wait(0.4)
+                gui:Destroy()
+
+                for i, v in ipairs(activeNotifs) do
+                        if v == gui then
+                                table.remove(activeNotifs, i)
+                                break
+                        end
+                end
+
+                for i, notif in ipairs(activeNotifs) do
+                        local f = notif:FindFirstChildWhichIsA("Frame")
+                        if f then
+                                TweenService:Create(f, TweenInfo.new(0.3), {
+                                        Position = UDim2.new(1, -210, 0, 10 + ((i - 1) * 80))
+                                }):Play()
+                        end
+                end
+        end)
+end
+
+-- ðŸ”� Ø£Ù‚Ø±Ø¨ Ù†ÙŠØ¨
+local function getClosestValidNape()
+        local titansFolder = workspace:FindFirstChild("Titans")
+        if not titansFolder then return nil end
+
+        local priorityList = { "Attack_Titan", "Female_Titan" }
+
+        for _, titanName in ipairs(priorityList) do
+                local titan = titansFolder:FindFirstChild(titanName)
+                if titan and titan:FindFirstChild("Humanoid") and titan.Humanoid.Health > 0 then
+                        local hitbox = titan:FindFirstChild("Hitboxes") and titan.Hitboxes:FindFirstChild("Hit")
+                        local nape = hitbox and hitbox:FindFirstChild("Nape")
+                        if nape and nape:IsA("BasePart") then
+                                return nape
+                        end
+                end
+        end
+
+        local closest, dist = nil, math.huge
+        for _, titan in ipairs(titansFolder:GetChildren()) do
+                if table.find(priorityList, titan.Name) then continue end
+                local hitboxes = titan:FindFirstChild("Hitboxes")
+                if hitboxes then
+                        local hit = hitboxes:FindFirstChild("Hit")
+                        if hit then
+                                local nape = hit:FindFirstChild("Nape")
+                                local hum = titan:FindFirstChildWhichIsA("Humanoid")
+                                if nape and hum and hum.Health > 0 then
+                                        local d = (hrp.Position - nape.Position).Magnitude
+                                        if d < dist then
+                                                closest = nape
+                                                dist = d
+                                        end
+                                end
+                        end
+                end
+        end
+
+        return closest
+end
+
+-- ðŸš€ ØªÙ†Ù�ÙŠØ° Ø§Ù„Ù‚ØªÙ„
+local function killFromAbove()
+        task.wait(startDelay) -- ðŸ•’ ØªØ£Ø®ÙŠØ± Ø§Ù„Ø¨Ø¯Ø§ÙŠØ©
+
+        RunService.Heartbeat:Connect(function()
+                if not isFlying then return end
+
+                local nape = getClosestValidNape()
+                if not nape then return end
+
+                local targetPos = nape.Position + Vector3.new(0, flyHeight, 0)
+
+                if moveMode == "Gliding" then
+                        local direction = (targetPos - hrp.Position).Unit
+                        hrp.AssemblyLinearVelocity = direction * flySpeed
+                else
+                        hrp.CFrame = CFrame.new(targetPos)
+                end
+
+                if (hrp.Position - nape.Position).Magnitude <= 1520 and canHit then
+                        canHit = false
+
+                        coroutine.wrap(function()
+                                local id = tostring(nape:GetDebugId())
+                                local hitPos = nape.Position + Vector3.new(0, flyHeight, 0)
+                                local dist = (nape.Position - hitPos).Magnitude
+
+                                local randomDamage1 = math.random(250, 300)
+                                local accuracy = math.random(20, 30) / 100 -- Ù…Ù† 0.20 Ø¥Ù„Ù‰ 0.30
+
+                                POST:FireServer("Hitboxes", "Register", nape, randomDamage1, accuracy)
+                                POST:FireServer("Attacks", "Slash", true)
+
+                                if not notified[id] and math.abs(dist - flyHeight) <= 5 then
+                                        notified[id] = true
+                                        titanKillCount += 1
+                                        showKillNotification(titanKillCount)
+                                end
+
+                                        task.wait(0.25)
+                                canHit = true
+                        end)()
+                end
+        end)
+end
+
+
+local function isBladesZero()
+        local sets = gui:FindFirstChild("Interface")
+                and gui.Interface:FindFirstChild("HUD")
+                and gui.Interface.HUD:FindFirstChild("Main")
+                and gui.Interface.HUD.Main:FindFirstChild("Top")
+                and gui.Interface.HUD.Main.Top:FindFirstChild("Blades")
+                and gui.Interface.HUD.Main.Top.Blades:FindFirstChild("Sets")
+
+        if sets and sets:IsA("TextLabel") then
+                return tonumber(sets.Text:match("^(%d+)")) == 0
+        end
+        return false
+end
+
+local function isSpearsZero()
+        local lbl = gui:FindFirstChild("Interface")
+                and gui.Interface:FindFirstChild("HUD")
+                and gui.Interface.HUD:FindFirstChild("Main")
+                and gui.Interface.HUD.Main:FindFirstChild("Top")
+                and gui.Interface.HUD.Main.Top:FindFirstChild("Spears")
+                and gui.Interface.HUD.Main.Top.Spears:FindFirstChild("Spears")
+
+        if lbl and lbl:IsA("TextLabel") then
+                return tonumber(lbl.Text:match("^(%d+)")) == 0
+        end
+        return false
+end
+
+local refill = nil
+local reloads = workspace:FindFirstChild("Unclimbable")
+        and workspace.Unclimbable:FindFirstChild("Reloads")
+
+if reloads then
+        for _, obj in ipairs(reloads:GetChildren()) do
+                if obj:FindFirstChild("Refill") then
+                        refill = obj.Refill
+                        break
+                end
+        end
+end
+
+task.spawn(function()
+        while true do
+                task.wait(0.01)
+                if autoRefill and refill then
+                        local bladesEmpty = isBladesZero()
+                        local spearsEmpty = isSpearsZero()
+
+                        if bladesEmpty and not lastBladesEmpty then
+                                POST:FireServer("Attacks", "Reload", refill)
+                                showRefillNotification("blades")
+                        end
+                        if spearsEmpty and not lastSpearsEmpty then
+                                POST:FireServer("Attacks", "Reload", refill)
+                                showRefillNotification("spears")
+                        end
+
+                        lastBladesEmpty = bladesEmpty
+                        lastSpearsEmpty = spearsEmpty
+                end
+        end
+end)
+
+
+--//==============================\\--
+--||       ðŸ‘‘  Auto Mastery       ||--
+--\\==============================//--
+
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local VirtualInput = game:GetService("VirtualInputManager")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local AutoMasteryEnabled = false
+
+local attackDelay = 0.15
+local walkSpeed = 3.5
+
+local function isTitanForm()
+        local char = player.Character
+        if not char then return false end
+
+        local hasTotal = char:FindFirstChild("Total") ~= nil
+        local hasCopy = char:FindFirstChild("Copy") ~= nil
+        local has3 = char:FindFirstChild("3") ~= nil
+        local hasMain = char:FindFirstChild("Main") ~= nil
+
+        return hasTotal and not (hasCopy or has3 or hasMain)
+end
+
+local function pressMouse()
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+        local screenSize = workspace.CurrentCamera.ViewportSize
+        local x, y = screenSize.X / 2, screenSize.Y / 2
+        VirtualInput:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.03)
+        VirtualInput:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+local function getClosestTitan()
+        local char = player.Character
+        if not char then return nil end
+
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return nil end
+
+        local closest, shortest = nil, math.huge
+        for _, titan in ipairs(workspace.Titans:GetChildren()) do
+                local hum = titan:FindFirstChild("Humanoid")
+                local root = titan:FindFirstChild("HumanoidRootPart")
+                if hum and root and hum.Health > 0 then
+                        local dist = (hrp.Position - root.Position).Magnitude
+                        if dist < shortest then
+                                closest, shortest = root, dist
+                        end
+                end
+        end
+        return closest
+end
+
+local function walkSafelyToTitan(titan)
+        while titan and titan.Parent and isTitanForm() and AutoMasteryEnabled do
+                local char = player.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if not hrp then break end
+
+                local dir = titan.CFrame.LookVector.Unit
+                local right = titan.CFrame.RightVector.Unit
+                local offset = -dir * 50 + right * 15
+                local targetPos = titan.Position + offset
+
+                if (hrp.Position - targetPos).Magnitude <= 4 then
+                        break
+                end
+
+                local step = (targetPos - hrp.Position).Unit * walkSpeed
+                hrp.CFrame = CFrame.new(hrp.Position + step, titan.Position)
+
+                RunService.Heartbeat:Wait()
+        end
+end
+
+-- ðŸŒ€ Ø§Ù„ØªØ´ØºÙŠÙ„ Ø§Ù„Ø¯Ø§Ø¦Ù…
+task.spawn(function()
+        while true do
+                if AutoMasteryEnabled and isTitanForm() then
+                        local titan = getClosestTitan()
+                        if titan then
+                                walkSafelyToTitan(titan)
+                                task.wait(0.08)
+                                if isTitanForm() then
+                                        for i = 1, 3 do
+                                                pressMouse()
+                                                task.wait(0.1)
+                                        end
+                                end
+                                task.wait(attackDelay)
+                        else
+                                task.wait(0.3)
+                        end
+                else
+                        task.wait(0.5)
+                end
+        end
+end)
+
+
+
+-- âœ… Ø£Ø²Ø±Ø§Ø± Fluent UI
+Tabs.Main:AddToggle("AutoKillTitans", {
+        Title = "Auto Kill Titans",
+    Description = "Dont Finish the mission under 17 sec",
+        Default = true,
+        Callback = function(state)
+                isFlying = state
+                if isFlying then
+                        task.spawn(killFromAbove)
+                end
+        end
+})
+
+-- âœ… Ø¯Ø±ÙˆØ¨ Ø¯Ø§ÙˆÙ† Ù„Ø§Ø®ØªÙŠØ§Ø± Ù†ÙˆØ¹ Ø§Ù„ØªÙ†Ù‚Ù„
+Tabs.Main:AddDropdown("MoveMode", {
+        Title = "Movement Mode",
+        Values = { "Teleportation", "Gliding" },
+        Default = 2,
+        Callback = function(option)
+                moveMode = option
+        end
+})
+
+Tabs.Main:AddSlider("StartDelaySlider", {
+        Title = "Farm Delay",
+    Description = "MINIMUM 20 SECONDS For Thunder Spears / MINIMUM 10 SECONDS For Blades",
+        Default = 5,
+        Min = 5,
+        Max = 50,
+        Rounding = 0,
+        Callback = function(value)
+                startDelay = value
+        end
+})
+
+Tabs.Main:AddSlider("FlySpeedSlider", {
+        Title = "Gliding Speed",
+        Default = 300,
+        Min = 50,
+        Max = 500,
+        Rounding = 0,
+        Callback = function(value)
+                flySpeed = value
+        end
+})
+
+Tabs.Main:AddSlider("FlyHeightSlider", {
+        Title = "Float Height",
+        Default = 200,
+        Min = 50,
+        Max = 300,
+        Rounding = 0,
+        Callback = function(value)
+                flyHeight = value
+        end
+})
+
+
+-- âœ… Ø§Ù„ØªÙˆÙ‚Ù„ Ù…Ù† ØªØ¨ÙˆÙŠØ¨ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø©
+Tabs.Main:AddToggle("AutoMasteryToggle", {
+        Title = "Auto Mastery",
+        Default = false,
+        Callback = function(state)
+                AutoMasteryEnabled = state
+        end
+})
+
+
+Tabs.Misc:AddToggle("ToggleNotifications", {
+        Title = "Notifications",
+        Default = false,
+        Callback = function(value)
+                notificationsEnabled = value
+        end
+})
+
+--//==============================\\--
+--||           ðŸ‘‘ AUTO Ts         ||--
+--\\==============================//--
+
+-- âœ… Ø§Ù„Ø®Ø¯Ù…Ø§Øª
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+local gui = player:WaitForChild("PlayerGui")
+
+local GET = ReplicatedStorage.Assets.Remotes.GET
+local POST = ReplicatedStorage.Assets.Remotes.POST
+
+local flyHeight = 175
+local isHovering = false
+local hoverPos = nil
+local autoTSRunning = false
+
+-- ðŸ”¢ Ù‚Ø±Ø§Ø¡Ø© Ø¹Ø¯Ø¯ Spears Ø§Ù„Ø­Ø§Ù„ÙŠ
+local function getCurrentSpearSlot()
+        local lbl = gui:FindFirstChild("Interface")
+                and gui.Interface:FindFirstChild("HUD")
+                and gui.Interface.HUD:FindFirstChild("Main")
+                and gui.Interface.HUD.Main:FindFirstChild("Top")
+                and gui.Interface.HUD.Main.Top:FindFirstChild("Spears")
+                and gui.Interface.HUD.Main.Top.Spears:FindFirstChild("Spears")
+        if lbl and lbl:IsA("TextLabel") then
+                local current = tonumber(lbl.Text:match("^(%d+)") or "0")
+                return tostring(current), current > 0
+        end
+        return "0", false
+end
+
+-- ðŸ“Œ ØªØ­Ø¯ÙŠØ¯ Ø£Ù‚Ø±Ø¨ Ù†ÙŠØ¨ Ù…Ø¹ Ø£ÙˆÙ„ÙˆÙŠØ© Ù„Ù€ Female Ùˆ Attack TitanØŒ ÙˆØ¥Ø°Ø§ Ù…Ø§ Ù�ÙŠÙ‡ ÙŠØ±Ø¬Ø¹ Ø§Ù„Ø¹Ø§Ø¯ÙŠÙŠÙ†
+local function getClosestNapes(limit)
+        local priority = { "Female_Titan", "Attack_Titan" }
+        local selected = {}
+
+        -- Ø§Ù„ØªØ§ÙŠØªÙ†Ø² Ø§Ù„Ù…Ù…ÙŠØ²ÙŠÙ†
+        for _, titan in ipairs(workspace.Titans:GetChildren()) do
+                if table.find(priority, titan.Name) then
+                        local hum = titan:FindFirstChild("Humanoid")
+                        local hitbox = titan:FindFirstChild("Hitboxes") and titan.Hitboxes:FindFirstChild("Hit")
+                        local nape = hitbox and hitbox:FindFirstChild("Nape")
+                        if hum and hum.Health > 0 and nape and nape:IsA("BasePart") then
+                                for i = 1, limit do
+                                        table.insert(selected, { part = nape, dist = (hrp.Position - nape.Position).Magnitude })
+                                end
+                        end
+                end
+        end
+
+        if #selected > 0 then
+                table.sort(selected, function(a, b) return a.dist < b.dist end)
+                local out = {}
+                for i = 1, math.min(limit, #selected) do
+                        table.insert(out, selected[i].part)
+                end
+                return out
+        end
+
+        -- Ø¥Ø°Ø§ Ù…Ø§ Ù�ÙŠÙ‡ ØªØ§ÙŠØªÙ† Ù…Ù…ÙŠØ²ØŒ Ù†Ø¬ÙŠØ¨ Ø§Ù„Ø¹Ø§Ø¯ÙŠÙŠÙ†
+        for _, titan in ipairs(workspace.Titans:GetChildren()) do
+                if not table.find(priority, titan.Name) then
+                        local hum = titan:FindFirstChild("Humanoid")
+                        local hitbox = titan:FindFirstChild("Hitboxes") and titan.Hitboxes:FindFirstChild("Hit")
+                        local nape = hitbox and hitbox:FindFirstChild("Nape")
+                        if hum and hum.Health > 0 and nape and nape:IsA("BasePart") then
+                                table.insert(selected, { part = nape, dist = (hrp.Position - nape.Position).Magnitude })
+                        end
+                end
+        end
+
+        table.sort(selected, function(a, b) return a.dist < b.dist end)
+        local out = {}
+        for i = 1, math.min(limit, #selected) do
+                table.insert(out, selected[i].part)
+        end
+        return out
+end
+
+-- âœ¨ Ø§Ù„Ø§Ù†ØªÙ‚Ø§Ù„ Ù�ÙˆÙ‚ Ø§Ù„Ù†ÙŠØ¨
+local function teleportAbove(part)
+        local targetPos = part.Position + Vector3.new(0, flyHeight, 0)
+        local distance = (hrp.Position - targetPos).Magnitude
+
+        if distance > 150 then
+                character:PivotTo(CFrame.new(targetPos))
+        else
+                hrp.CFrame = CFrame.new(targetPos)
+        end
+
+        hoverPos = targetPos
+        isHovering = true
+end
+
+-- ðŸ§² Ø§Ù„ØªØ«Ø¨ÙŠØª Ù�ÙŠ Ø§Ù„Ø¬Ùˆ
+RunService.Heartbeat:Connect(function()
+        if isHovering and hoverPos then
+                hrp.Velocity = Vector3.zero
+                hrp.CFrame = CFrame.new(hoverPos)
+        end
+end)
+
+-- ðŸ”� Ø­Ù„Ù‚Ø© Ø§Ù„Ù‚ØªÙ„
+local function autoTS_KillLoop()
+        local firstRun = true
+
+        while autoTSRunning do
+                task.wait(1.5)
+
+                -- â›” ÙˆÙ‚Ù� Ø§Ù„Ù‡Ø¬ÙˆÙ… Ø£Ø«Ù†Ø§Ø¡ Ø§Ù„ØµØ±Ø®Ø©
+                if workspace:FindFirstChild("Debris") and workspace.Debris:FindFirstChild("Roar") then
+                        continue
+                end
+
+                local slot, hasAmmo = getCurrentSpearSlot()
+                if hasAmmo then
+                        local killCount = math.random(1, 10)
+                        local napes = getClosestNapes(killCount)
+                        if #napes > 0 then
+                                teleportAbove(napes[1])
+
+                                -- ðŸ•’ ØªØ£Ø®ÙŠØ± Ø£ÙˆÙ„ Ù…Ø±Ø© Ù�Ù‚Ø·
+                                if firstRun then
+                                        task.wait(startDelay)
+                                        firstRun = false
+                                end
+
+                                GET:InvokeServer("Spears", "S_Fire", slot)
+                                task.wait(0.15)
+
+                                for _, nape in ipairs(napes) do
+                                        if nape and nape.Position then
+                                                POST:FireServer("Spears", "S_Explode", nape.Position, 0.50, 450)
+                                        end
+                                end
+                        end
+                end
+
+                if not hoverPos then
+                        hoverPos = hrp.Position + Vector3.new(0, flyHeight, 0)
+                end
+                isHovering = true
+        end
+end
+
+-- â™»ï¸� Ø§Ù„Ø±ÙŠÙ�ÙŠÙ„ ØªÙ„Ù‚Ø§Ø¦ÙŠ
+local function isBladesZero()
+        local sets = gui:FindFirstChild("Interface")
+                and gui.Interface:FindFirstChild("HUD")
+                and gui.Interface.HUD:FindFirstChild("Main")
+                and gui.Interface.HUD.Main:FindFirstChild("Top")
+                and gui.Interface.HUD.Main.Top:FindFirstChild("Blades")
+                and gui.Interface.HUD.Main.Top.Blades:FindFirstChild("Sets")
+
+        if sets and sets:IsA("TextLabel") then
+                return tonumber(sets.Text:match("^(%d+)") or "0") == 0
+        end
+        return false
+end
+
+local function isSpearsZero()
+        local lbl = gui:FindFirstChild("Interface")
+                and gui.Interface:FindFirstChild("HUD")
+                and gui.Interface.HUD:FindFirstChild("Main")
+                and gui.Interface.HUD.Main:FindFirstChild("Top")
+                and gui.Interface.HUD.Main.Top:FindFirstChild("Spears")
+                and gui.Interface.HUD.Main.Top.Spears:FindFirstChild("Spears")
+
+        if lbl and lbl:IsA("TextLabel") then
+                return tonumber(lbl.Text:match("^(%d+)") or "0") == 0
+        end
+        return false
+end
+
+local function getRefillPoint()
+        local reloads = workspace:FindFirstChild("Unclimbable") and workspace.Unclimbable:FindFirstChild("Reloads")
+        if reloads then
+                for _, obj in ipairs(reloads:GetChildren()) do
+                        if obj:FindFirstChild("Refill") then
+                                return obj.Refill
+                        end
+                end
+        end
+        return nil
+end
+
+task.spawn(function()
+        while true do
+                task.wait(0.1)
+                if not autoTSRunning then continue end
+
+                local bladesZero = isBladesZero()
+                local spearsZero = isSpearsZero()
+
+                local refill = getRefillPoint()
+                if refill then
+                        if bladesZero then
+                                POST:FireServer("Attacks", "Reload", refill)
+                        end
+                        if spearsZero then
+                                POST:FireServer("Attacks", "Reload", refill)
+                        end
+                end
+        end
+end)
+
+-- ðŸŸ¢ Ø§Ù„Ø²Ø± Ù„Ù„ØªØ´ØºÙŠÙ„ ÙˆØ§Ù„Ø¥ÙŠÙ‚Ø§Ù�
+Tabs.Ts:AddToggle("AutoTS_Free", {
+        Title = "Auto Thunder Spears",
+        Default = false,
+        Callback = function(state)
+                autoTSRunning = state
+                if state then
+                        task.spawn(autoTS_KillLoop)
+                end
+        end
+})
+
+
+--//==============================\\--
+--||        ðŸ‘‘ AUTO Mission       ||--
+--\\==============================//--
+
+
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local POST = ReplicatedStorage.Assets.Remotes.POST
+local GET = ReplicatedStorage.Assets.Remotes.GET
+local Missions = ReplicatedStorage:FindFirstChild("Missions")
+if not Missions then
+    warn("âš ï¸�")
+end
+
+-- Ù…ØªØºÙŠØ±Ø§Øª Ù„ØªØ®Ø²ÙŠÙ† Ø§Ù„Ø®ÙŠØ§Ø±Ø§Øª
+getgenv().selectedMap = "Shiganshina"
+getgenv().selectedDifficulty = "Hard"
+getgenv().selectedObjective = "Skirmish"
+
+local selectedModifiers = {}
+
+-- ðŸ—ºï¸� Ø§Ø®ØªÙŠØ§Ø± Ø§Ù„Ø®Ø±ÙŠØ·Ø© (Dropdown)
+local mapOptions = {"Shiganshina", "Trost", "Outskirts", "Giant Forest", "Utgard", "Loading Docks", "Stohess"}
+Tabs.AutoMission:AddDropdown("MapDropdown", {
+    Title = "Select Map",
+    Values = mapOptions,
+    Multi = false,
+    Default = "Shiganshina",
+    Callback = function(value)
+        getgenv().selectedMap = value
+    end
+})
+
+-- ðŸ”¥ Ø§Ø®ØªÙŠØ§Ø± Ø§Ù„ØµØ¹ÙˆØ¨Ø© (Dropdown)
+local difficultyOptions = {"Easy", "Normal", "Hard", "Severe", "Aberrant"}
+Tabs.AutoMission:AddDropdown("DifficultyDropdown", {
+    Title = "Select Difficulty",
+    Values = difficultyOptions,
+    Multi = false,
+    Default = "Hard",
+    Callback = function(value)
+        getgenv().selectedDifficulty = value
+    end
+})
+
+-- ðŸŽ¯ Ø§Ø®ØªÙŠØ§Ø± Ø§Ù„Ù‡Ø¯Ù� (Dropdown)
+local objectiveOptions = {"Skirmish", "Breach", "Protect", "Escort", "Defend", "Stall", "Guard", "Random"}
+Tabs.AutoMission:AddDropdown("ObjectiveDropdown", {
+    Title = "Select Objective",
+    Values = objectiveOptions,
+    Multi = false,
+    Default = "Skirmish",
+    Callback = function(value)
+        getgenv().selectedObjective = value
+    end
+})
+
+-- âœ… Ø§Ø®ØªÙŠØ§Ø±Ø§Øª Ù…ØªØ¹Ø¯Ø¯Ø© Ù„Ù„Ù…ÙˆØ¯ÙŠÙ�Ø§ÙŠØ±Ø² Ù�ÙŠ ØªØ¨ÙˆÙŠØ¨ Ù…Ø³ØªÙ‚Ù„ Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Toggles
+local modifierOptions = {
+    "No Perks", "No Skills", "No Talents", "Nightmare", "Oddball",
+    "Injury Prone", "Chronic Injuries", "Fog", "Glass Cannon",
+    "Time Trial", "Boring", "Simple"
+}
+
+for _, mod in ipairs(modifierOptions) do
+    selectedModifiers[mod] = false
+    Tabs.Modifiers:AddToggle("Mod_"..mod, {
+        Title = mod,
+        Default = false,
+        Callback = function(value)
+            selectedModifiers[mod] = value
+        end
+    })
+end
+
+-- ðŸ§  Ø²Ø± Ø¨Ø¯Ø¡ Ø§Ù„Ù…Ù‡Ù…Ø© ØªÙ„Ù‚Ø§Ø¦ÙŠÙ‹Ø§
+Tabs.AutoMission:AddButton({
+    Title = "Start Auto Mission",
+    Callback = function()
+        if not Missions then
+            warn(".")
+            return
+        end
+
+        GET:InvokeServer("Missions", "Open")
+        task.wait(1.5)
+
+        local activeModifiers = {}
+        for _, mod in ipairs(modifierOptions) do
+            if selectedModifiers[mod] then
+                table.insert(activeModifiers, mod)
+            end
+        end
+
+        local mapData = {
+            Name = getgenv().selectedMap,
+            Difficulty = getgenv().selectedDifficulty,
+            Type = "Missions",
+            Objective = getgenv().selectedObjective
+        }
+
+        POST:FireServer("S_Missions", "Create", mapData)
+
+        local isLeader = false
+        local timeout = 10
+        local elapsed = 0
+        local mission = nil
+
+        while elapsed < timeout do
+            for _, m in pairs(Missions:GetChildren()) do
+                local leader = m:FindFirstChild("Leader")
+                if leader and leader.Value == player.Name then
+                    mission = m
+                    isLeader = true
+                    break
+                end
+            end
+            if isLeader then break end
+            task.wait(1)
+            elapsed += 1
+        end
+
+        if isLeader and mission then
+            -- Ù†Ø±Ø³Ù„ ÙƒÙ„ Modifier Ù…Ù�Ø¹Ù‘Ù„ ÙˆØ§Ø­Ø¯ ÙˆØ§Ø­Ø¯ Ø¨Ø¹Ø¯ Ø§Ù„Ø¥Ù†Ø´Ø§Ø¡
+            for _, mod in ipairs(activeModifiers) do
+                GET:InvokeServer("S_Missions", "Modify", mod)
+                task.wait(0.1)
+            end
+
+            task.wait(1)
+            POST:FireServer("S_Missions", "Start")
+        else
+            warn(".")
+        end
+    end
+})
+
+
+
+
+--//==============================\\--
+--||        ðŸ‘‘ AUTO Reload        ||--
+--\\==============================//--
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GET = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Remotes"):WaitForChild("GET")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local BladeBar = nil
+
+do
+    local success, err = pcall(function()
+        local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
+        local interface = playerGui and playerGui:FindFirstChild("Interface")
+        local hud = interface and interface:FindFirstChild("HUD")
+        local main = hud and hud:FindFirstChild("Main")
+        local top = main and main:FindFirstChild("Top")
+        local blades = top and top:FindFirstChild("Blades")
+        local inner = blades and blades:FindFirstChild("Inner")
+        local bar = inner and inner:FindFirstChild("Bar")
+        BladeBar = bar and bar:FindFirstChild("Gradient")
+    end)
+end
+
+if not BladeBar then
+    warn(".")
+end
+
+local autoReloadRunning = false
+local autoReloadThread
+
+-- Ø§Ù„ØªÙˆÙ‚Ù„ Ø§Ù„Ù…Ø¯Ù…ÙˆØ¬ Ù…Ø¹ Ø§Ù„ØªØ§Ø¨
+Tabs.Main:AddToggle("AutoReload", {
+    Title = "Auto Reload Blades",
+    Default = true,
+    Callback = function(Value)
+        if not BladeBar then
+            warn(".")
+            return
+        end
+
+        if Value then
+            autoReloadRunning = true
+            autoReloadThread = task.spawn(function()
+                local lastOffset = BladeBar.Offset
+                while autoReloadRunning do
+                    local currentOffset = BladeBar.Offset
+                    if currentOffset == Vector2.new(-0.15, 0) and lastOffset ~= currentOffset then
+                        GET:InvokeServer("Blades", "Reload")
+                    end
+                    lastOffset = currentOffset
+                    task.wait(0.05)
+                end
+            end)
+        else
+            autoReloadRunning = false
+        end
+    end
+})
+
+
+
+Tabs.Main:AddToggle("AutoRefillToggle", {
+        Title = "Auto Refill",
+        Default = true,
+        Callback = function(state)
+                autoRefill = state
+        end
+})
+
+
+--//==============================\\--
+--||        ðŸ‘‘ AUTO Retry         ||--
+--\\==============================//--
+
+
+local VIM = game:GetService("VirtualInputManager")
+local GuiService = game:GetService("GuiService")
+local player = game.Players.LocalPlayer
+
+local interface = player:FindFirstChild("PlayerGui")
+    and player.PlayerGui:FindFirstChild("Interface")
+
+local rewards = interface and interface:FindFirstChild("Rewards")
+local rewardsMain = rewards and rewards:FindFirstChild("Main")
+local retryBtn = rewardsMain
+    and rewardsMain:FindFirstChild("Info")
+    and rewardsMain.Info:FindFirstChild("Main")
+    and rewardsMain.Info.Main:FindFirstChild("Buttons")
+    and rewardsMain.Info.Main.Buttons:FindFirstChild("Retry")
+
+local autoRetryEnabled = false
+
+local function shouldClickRetry()
+        return retryBtn and rewards.Visible
+                and rewardsMain.Visible
+                and retryBtn.Visible
+                and retryBtn.AbsoluteSize.Magnitude > 10
+end
+
+local function Retryshi()
+        local pos = retryBtn.AbsolutePosition
+        local size = retryBtn.AbsoluteSize
+        local inset = GuiService:GetGuiInset()
+
+        local x = pos.X + size.X / 2
+        local y = pos.Y + size.Y / 2 + inset.Y
+
+        VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+task.spawn(function()
+        while true do
+                if autoRetryEnabled and shouldClickRetry() then
+                        Retryshi()
+                        task.wait(3.5)
+                end
+                task.wait(0.5)
+        end
+end)
+
+local Toggle = Tabs.Main:AddToggle("AutoRetryToggle", {
+    Title = "Auto Retry",
+    Default = true,
+    Callback = function(state)
+        autoRetryEnabled = state
+    end
+})
+
+
+
+--//==============================\\--
+--||        ðŸ‘‘ AUTO Escape        ||--
+--\\==============================//--
+
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = game.Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui")
+local POST = ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Remotes"):WaitForChild("POST")
+
+local escapeRunning = false
+local escapeThread = nil
+local cleanGUIThread = nil
+local lastEscapeButton = nil
+
+-- Ø§Ù„ØªÙˆÙ‚Ù„ Ø§Ù„Ù…Ø¯Ù…ÙˆØ¬ Ù…Ø¹ Ø§Ù„ØªØ§Ø¨
+Tabs.Main:AddToggle("Escape", {
+    Title = "Auto Escape",
+    Default = true,
+    Callback = function(Value)
+        escapeRunning = Value
+
+        if escapeRunning then
+            -- ØªÙ�Ø¹ÙŠÙ„ Ø§Ù„Ù‡Ø±ÙˆØ¨ Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ
+            escapeThread = task.spawn(function()
+                while escapeRunning do
+                    local interface = gui:FindFirstChild("Interface")
+                    local buttons = interface and interface:FindFirstChild("Buttons")
+
+                    if buttons then
+                        local currentButtons = buttons:GetChildren()
+
+                        if #currentButtons > 0 then
+                            local newestButton = currentButtons[1]
+
+                            if newestButton ~= lastEscapeButton then
+                                lastEscapeButton = newestButton
+
+                                POST:FireServer(table.unpack({
+                                    "Attacks",
+                                    "Slash_Escape"
+                                }))
+                            end
+                        else
+                            lastEscapeButton = nil
+                        end
+                    else
+                        lastEscapeButton = nil
+                    end
+
+                    task.wait(0.1)
+                end
+            end)
+
+            -- Ø­Ø°Ù� Ø§Ù„Ø£Ø²Ø±Ø§Ø± Ù…Ù† Ø§Ù„Ø´Ø§Ø´Ø©
+            cleanGUIThread = task.spawn(function()
+                while escapeRunning do
+                    local interface = gui:FindFirstChild("Interface")
+                    local buttons = interface and interface:FindFirstChild("Buttons")
+
+                    if buttons then
+                        for _, btn in pairs(buttons:GetChildren()) do
+                            btn:Destroy()
+                        end
+                    end
+
+                    task.wait(0.1)
+                end
+            end)
+        else
+            escapeRunning = false
+            lastEscapeButton = nil
+        end
+    end
+})
+
+
+
+--//==============================\\--
+--||        ðŸ‘‘ Delete map         ||--
+--\\==============================//--
+
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local hiddenFolder = ReplicatedStorage:FindFirstChild("aristo_deletemap")
+if not hiddenFolder then
+    hiddenFolder = Instance.new("Folder")
+    hiddenFolder.Name = "aristo_deletemap"
+    hiddenFolder.Parent = ReplicatedStorage
+end
+
+local Toggle = Tabs.Misc:AddToggle("del", 
+{
+    Title = "Delete Map", 
+    Default = true,
+    Callback = function(state)
+        if state then
+
+            -- Ø¥Ø®Ù�Ø§Ø¡ Climbable ÙˆÙ†Ø¶Ø¹ Ù…Ø¬Ù„Ø¯ ÙˆÙ‡Ù…ÙŠ Ø¨Ù†Ù�Ø³ Ø§Ù„Ø§Ø³Ù…
+            local climbable = workspace:FindFirstChild("Climbable")
+            if climbable then
+                -- Ù…Ø¬Ù„Ø¯ ÙˆÙ‡Ù…ÙŠ Ù„ØªÙ�Ø§Ø¯ÙŠ Ù…Ø´ÙƒÙ„Ø© WaitForChild
+                local fakeClimbable = Instance.new("Folder")
+                fakeClimbable.Name = "Climbable"
+                fakeClimbable.Parent = workspace
+
+                climbable.Parent = hiddenFolder
+            else
+                warn(".")
+            end
+
+            -- Ø¥Ø®Ù�Ø§Ø¡ Ø§Ù„Ø¹Ù†Ø§ØµØ± ØºÙŠØ± Ø§Ù„Ù…Ù‡Ù…Ø© Ø¯Ø§Ø®Ù„ Unclimbable
+            local unclimbable = workspace:FindFirstChild("Unclimbable")
+            if unclimbable then
+                for _, child in ipairs(unclimbable:GetChildren()) do
+                    if child.Name ~= "Reloads" and child.Name ~= "Objective" and child.Name ~= "Cutscene" then
+                        pcall(function()
+                            child.Parent = hiddenFolder
+                        end)
+                    end
+                end
+            else
+                warn(".")
+            end
+
+            -- ØªØ¹Ø·ÙŠÙ„ Collider Ø¯Ø§Ø®Ù„ Objective
+            local objective = unclimbable and unclimbable:FindFirstChild("Objective")
+            if objective then
+                local guard = objective:FindFirstChild("Guard")
+                if guard then
+                    local collider = guard:FindFirstChild("Collider")
+                    if collider and collider:IsA("BasePart") then
+                        collider.CanTouch = false
+                        collider.CanCollide = false
+                        collider.Transparency = 1
+                    end
+                end
+            end
+
+        else
+            print(".")
+        end
+    end 
+})
+
+
+
+local delaySeconds = 180 -- Ø¹Ø¯Ø¯ Ø§Ù„Ø«ÙˆØ§Ù†ÙŠ Ù‚Ø¨Ù„ ØªÙ†Ù�ÙŠØ° Force Retry
+local toggleActive = false
+
+Tabs.Misc:AddToggle("ForceRetryToggle", {
+    Title = "Fail Safe",
+    Default = true,
+    Callback = function(state)
+        toggleActive = state
+
+        if state then
+            task.delay(delaySeconds, function()
+                if toggleActive then
+                    pcall(function()
+                        retryRemote:InvokeServer("Functions", "Retry", "Add")
+                    end)
+                end
+            end)
+        end
+    end
+})
+
+
+--//==============================\\--
+--||           ðŸ‘‘ No Cip          ||--
+--\\==============================//--
+
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local lp = Players.LocalPlayer
+
+local noclipConnection
+
+local Toggle = Tabs.Misc:AddToggle("clip", 
+{
+    Title = "No Clip", 
+    Default = false,
+    Callback = function(state)
+        if state then
+
+            noclipConnection = RunService.Stepped:Connect(function()
+                if lp.Character then
+                    for _, part in pairs(lp.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end)
+        else
+
+            if noclipConnection then
+                noclipConnection:Disconnect()
+                noclipConnection = nil
+            end
+        end
+    end 
+})
+
+
+--//==============================\\--
+--||         ðŸ‘‘ Anti Inj          ||--
+--\\==============================//--
+
+
+local Toggle = Tabs.Misc:AddToggle("injjj", {
+    Title = "Anti Injuries",
+    Default = false,
+    Callback = function(state)
+        if state then
+            local Players = game:GetService("Players")
+            local player = Players.LocalPlayer
+            local char = player.Character or player.CharacterAdded:Wait()
+            local injuriesFolder = char:WaitForChild("Injuries", 10)
+
+            if not injuriesFolder then
+                warn(".")
+                return
+            end
+
+            for _, injury in pairs(injuriesFolder:GetChildren()) do
+                injury:Destroy()
+            end
+
+            getgenv().AntiInjuryConnection = injuriesFolder.ChildAdded:Connect(function(child)
+                task.wait()
+                child:Destroy()
+            end)
+
+        else
+            if getgenv().AntiInjuryConnection then
+                getgenv().AntiInjuryConnection:Disconnect()
+                getgenv().AntiInjuryConnection = nil
+            end
+        end
+    end
+})
+
+
+
+--//==============================\\--
+--||          ðŸ‘‘ dmg txt          ||--
+--\\==============================//--
+
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local interface = player:WaitForChild("PlayerGui"):WaitForChild("Interface")
+
+local damageConnection
+
+local Toggle = Tabs.Misc:AddToggle("dmg", 
+{
+    Title = "Remove Dmg Text", 
+    Default = false,
+    Callback = function(state)
+        if state then
+
+            for _, obj in pairs(interface:GetDescendants()) do
+                if obj:IsA("TextLabel") and obj.Name == "Number" then
+                    obj.Visible = false
+                end
+            end
+
+
+            damageConnection = interface.DescendantAdded:Connect(function(obj)
+                if obj:IsA("TextLabel") and obj.Name == "Number" then
+                    obj.Visible = false
+                end
+            end)
+        else
+
+            if damageConnection then
+                damageConnection:Disconnect()
+                damageConnection = nil
+            end
+        end
+    end 
+})
+
+
+--//==============================\\--
+--||       ðŸ‘‘ Main + Lobby        ||--
+--\\==============================//--
+
+-- PlaceIds
+local lobbyPlaceId = 14916516914
+local mainMenuPlaceId = 13379208636
+
+-- Ø²Ø± Ø§Ù„Ø§Ù†ØªÙ‚Ø§Ù„ Ø¥Ù„Ù‰ Ø§Ù„Ù€ Lobby
+Tabs.Misc:AddButton({
+    Title = "Return to Lobby",
+    Callback = function()
+        TeleportService:Teleport(lobbyPlaceId, player)
+    end
+})
+
+-- Ø²Ø± Ø§Ù„Ø§Ù†ØªÙ‚Ø§Ù„ Ø¥Ù„Ù‰ Ø§Ù„Ù€ Main Menu
+Tabs.Misc:AddButton({
+    Title = "Return to Main Menu",
+    Callback = function()
+        TeleportService:Teleport(mainMenuPlaceId, player)
+    end
+})
+
+Tabs.Misc:AddButton({
+    Title = "Force Retry",
+    Callback = function()
+        local success, err = pcall(function()
+            retryRemote:InvokeServer("Functions", "Retry", "Add")
+        end)
+        if success then
+        else
+            warn(".")
+        end
+    end,
+})
+
+--//==============================\\--
+--||        ðŸ‘‘ Nape extend        ||--
+--\\==============================//--
+
+
+local newSize = Vector3.new(100, 1000, 100)
+local connection 
+
+local function resizeNapes()
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and v.Name == "Nape" then
+            v.Size = newSize
+            local cf = v.CFrame
+            v.CFrame = cf
+        end
+    end
+end
+
+local Toggle = Tabs.Main:AddToggle("nape", {
+    Title = "Nape extend",
+    Default = false,
+    Callback = function(state)
+        if state then
+            resizeNapes()
+            connection = workspace.DescendantAdded:Connect(function(desc)
+                if desc:IsA("BasePart") and desc.Name == "Nape" then
+                    task.wait(0.1)
+                    desc.Size = newSize
+                    local cf = desc.CFrame
+                    desc.CFrame = cf
+                end
+            end)
+        else
+            if connection then
+                connection:Disconnect()
+                connection = nil
+            end
+        end
+    end
+})
+
+
+--//==============================\\--
+--||         ðŸ‘‘ Auto Roll         ||--
+--\\==============================//--
+
+
+
+-- Auto Roll Script for Roblox
+
+local VIM = game:GetService("VirtualInputManager")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local Gui = player:WaitForChild("PlayerGui")
+
+-- Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø³ÙƒØ±Ø¨Øª
+local CLICK_DELAY = 0.2  -- Ø§Ù„ØªØ£Ø®ÙŠØ± Ø¨ÙŠÙ† Ø§Ù„Ø¶ØºØ·Ø§Øª
+local WAIT_DELAY = 1     -- Ø§Ù„ØªØ£Ø®ÙŠØ± Ø¹Ù†Ø¯ ØºÙŠØ§Ø¨ Ø§Ù„Ø²Ø±
+local ENABLED = false    -- Ø§Ù„ØªÙ�Ø¹ÙŠÙ„ ÙŠØªÙ… Ø¹Ù† Ø·Ø±ÙŠÙ‚ Ø§Ù„ØªÙˆÙ‚Ù„
+
+-- Ø¯Ø§Ù„Ø© Ù„Ù„ØªØ­Ù‚Ù‚ Ù…Ù† Ø¥Ù…ÙƒØ§Ù†ÙŠØ© Ø§Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø§Ù„Ø²Ø±Ø§Ø±
+local function canClick(btn)
+        return btn and btn.Visible and btn.AbsoluteSize.Magnitude > 10
+end
+
+-- Ø¯Ø§Ù„Ø© Ù„Ù„ØªØ­Ù‚Ù‚ Ù…Ù† Ø£Ù† Ø§Ù„Ø¹Ù†ØµØ± Ù…Ø±Ø¦ÙŠ Ù�Ø¹Ù„ÙŠØ§Ù‹
+local function isActuallyVisible(obj)
+        if not obj then return false end
+        local current = obj
+        while current and current ~= Gui do
+                local success, result = pcall(function()
+                        return current.Visible
+                end)
+                if success and not result then
+                        return false
+                end
+                current = current.Parent
+        end
+        return obj.AbsoluteSize.Magnitude > 10
+end
+
+-- Ø¯Ø§Ù„Ø© Ù„Ù„Ø¶ØºØ· Ø¹Ù„Ù‰ Ø§Ù„Ø²Ø±
+local function clickButton(btn)
+        if not btn then return false end
+        local pos = btn.AbsolutePosition
+        local size = btn.AbsoluteSize
+        local inset = GuiService:GetGuiInset()
+        local x = pos.X + size.X / 2
+        local y = pos.Y + size.Y / 2 + inset.Y
+
+        VIM:SendMouseMoveEvent(x, y, game)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+
+        return true
+end
+
+-- Ø¯Ø§Ù„Ø© Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø²Ø±Ø§Ø± Ø¨Ø§Ù„Ø§Ø³Ù…
+local function findButton(parent, buttonName)
+        if not parent then return nil end
+        local function searchRecursive(obj)
+                if obj.Name == buttonName and obj:IsA("GuiButton") then
+                        return obj
+                end
+                for _, child in pairs(obj:GetChildren()) do
+                        local result = searchRecursive(child)
+                        if result then return result end
+                end
+                return nil
+        end
+        return searchRecursive(parent)
+end
+
+-- Ø¯Ø§Ù„Ø© Ù„Ù„Ø¨Ø­Ø« Ø¹Ù† Ø§Ù„Ø²Ø± Ø¨Ø§Ù„Ù†Øµ
+local function findButtonByText(parent, text)
+        if not parent then return nil end
+        local function searchRecursive(obj)
+                if obj:IsA("GuiButton") or obj:IsA("TextButton") then
+                        local hasText = obj:FindFirstChild("Text") or obj.Text
+                        if hasText and string.find(string.lower(tostring(hasText)), string.lower(text)) then
+                                return obj
+                        end
+                end
+                for _, child in pairs(obj:GetChildren()) do
+                        local result = searchRecursive(child)
+                        if result then return result end
+                end
+                return nil
+        end
+        return searchRecursive(parent)
+end
+
+-- ðŸ”� Ø§Ù„Ø­Ù„Ù‚Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© Ù„Ù„Ø¶ØºØ· Ø§Ù„ØªÙ„Ù‚Ø§Ø¦ÙŠ
+task.spawn(function()
+        local interface = Gui:WaitForChild("Interface", 10)
+        if not interface then return end
+
+        local rollButton = nil
+        local searchPaths = {
+                "Customisation.Family.Buttons_2.Roll",
+                "Roll",
+                "RollButton"
+        }
+
+        for _, path in pairs(searchPaths) do
+                local pathParts = string.split(path, ".")
+                local current = interface
+                for _, part in pairs(pathParts) do
+                        if current then
+                                current = current:FindFirstChild(part)
+                        end
+                end
+                if current and current:IsA("GuiButton") then
+                        rollButton = current
+                        break
+                end
+        end
+
+        if not rollButton then
+                rollButton = findButton(interface, "Roll")
+        end
+        if not rollButton then
+                rollButton = findButtonByText(interface, "roll")
+        end
+        if not rollButton then
+                return
+        end
+
+        while true do
+                if ENABLED then
+                        if canClick(rollButton) and isActuallyVisible(rollButton) then
+                                clickButton(rollButton)
+                                task.wait(CLICK_DELAY)
+                        else
+                                task.wait(WAIT_DELAY)
+                        end
+                else
+                        task.wait(1)
+                end
+        end
+end)
+
+--//==============================\\--
+--||            ðŸ‘‘ ESP            ||--
+--\\==============================//--
+
+
+-- Ù…ØªØºÙŠØ±Ø§Øª Ø§Ù„ØªØ­ÙƒÙ…
+local ESPEnabled = false
+local ESPColor = Color3.fromRGB(96, 205, 255)
+local ESPSize = Vector3.new(50, 50, 50)
+
+-- Ø¯Ø§Ù„Ø© Ø¥Ù†Ø´Ø§Ø¡ ESP Ø¹Ù„Ù‰ Ø§Ù„Ù†ÙŠØ¨
+local function createNapeESP(nape)
+    if not nape:FindFirstChild("NapeESP") then
+        local esp = Instance.new("BoxHandleAdornment")
+        esp.Name = "NapeESP"
+        esp.Adornee = nape
+        esp.AlwaysOnTop = true
+        esp.ZIndex = 5
+        esp.Size = ESPSize
+        esp.Transparency = 0.5
+        esp.Color3 = ESPColor
+        esp.Parent = nape
+    end
+end
+
+local function applyNapeESP()
+    local titansFolder = workspace:FindFirstChild("Titans")
+    if not titansFolder then
+        warn(".")
+        return
+    end
+
+    for _, titan in ipairs(titansFolder:GetChildren()) do
+        local hitboxes = titan:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local hit = hitboxes:FindFirstChild("Hit")
+            if hit then
+                local nape = hit:FindFirstChild("Nape")
+                if nape and nape:IsA("BasePart") then
+                    createNapeESP(nape)
+                end
+            end
+        end
+    end
+end
+
+local function removeAllNapeESP()
+    local titansFolder = workspace:FindFirstChild("Titans")
+    if not titansFolder then
+        warn(".")
+        return
+    end
+
+    for _, titan in ipairs(titansFolder:GetChildren()) do
+        local hitboxes = titan:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local hit = hitboxes:FindFirstChild("Hit")
+            if hit then
+                local nape = hit:FindFirstChild("Nape")
+                if nape and nape:FindFirstChild("NapeESP") then
+                    nape.NapeESP:Destroy()
+                end
+            end
+        end
+    end
+end
+
+-- ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù„ÙˆÙ† Ø§Ù„Ø­Ø§Ù„ÙŠ
+local function updateNapeESPColor()
+    local titansFolder = workspace:FindFirstChild("Titans")
+    if not titansFolder then
+        warn(".")
+        return
+    end
+
+    for _, titan in ipairs(titansFolder:GetChildren()) do
+        local hitboxes = titan:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local hit = hitboxes:FindFirstChild("Hit")
+            if hit then
+                local nape = hit:FindFirstChild("Nape")
+                if nape then
+                    local esp = nape:FindFirstChild("NapeESP")
+                    if esp then
+                        esp.Color3 = ESPColor
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- Ø¯Ø¹Ù… Ø§Ù„Ø¹Ù…Ø§Ù„Ù‚Ø© Ø§Ù„Ø¬Ø¯Ø¯ ØªÙ„Ù‚Ø§Ø¦ÙŠÙ‹Ø§
+local titansFolder = workspace:FindFirstChild("Titans")
+
+if titansFolder then
+    titansFolder.ChildAdded:Connect(function(titan)
+        if not ESPEnabled then return end
+        task.wait(0.5)
+        local hitboxes = titan:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local hit = hitboxes:FindFirstChild("Hit")
+            if hit then
+                local nape = hit:FindFirstChild("Nape")
+                if nape then
+                    createNapeESP(nape)
+                end
+            end
+        end
+    end)
+else
+    warn(".")
+end
+
+-- âœ… Ø¯Ù…Ø¬ Ø§Ù„ØªÙˆÙ‚Ù„ ÙˆØ§Ù„Ù€ Colorpicker
+Tabs.Esp:AddToggle("NapeESP", {
+    Title = "Enable Nape ESP",
+    Default = false,
+    Callback = function(value)
+        ESPEnabled = value
+        if value then
+            applyNapeESP()
+        else
+            removeAllNapeESP()
+        end
+    end
+})
+
+local Colorpicker = Tabs.Esp:AddColorpicker("ESPColorPicker", {
+    Title = "ESP Color",
+    Default = ESPColor
+})
+
+Colorpicker:OnChanged(function(newColor)
+    ESPColor = newColor
+    updateNapeESPColor()
+end)
+
+Colorpicker:SetValueRGB(Color3.fromRGB(96, 205, 255))
+
+
+
+--//==============================\\--
+--||           ðŸ‘‘ Raids           ||--
+--\\==============================//--
+
+
+
+--============[ 1. Auto Skip Cutscene ]============--
+
+local VIM = game:GetService("VirtualInputManager")
+local GuiService = game:GetService("GuiService")
+local player = game.Players.LocalPlayer
+
+local interface = player:FindFirstChild("PlayerGui")
+    and player.PlayerGui:FindFirstChild("Interface")
+
+local skipBtn = interface and interface:FindFirstChild("Skip")
+
+local autoSkipEnabled = false
+
+local function shouldClickSkip()
+        return skipBtn
+                and skipBtn.Visible
+                and skipBtn.AbsoluteSize.Magnitude > 10
+end
+
+local function pressSkip()
+        local pos = skipBtn.AbsolutePosition
+        local size = skipBtn.AbsoluteSize
+        local inset = GuiService:GetGuiInset()
+
+        local x = pos.X + size.X / 2
+        local y = pos.Y + size.Y / 2 + inset.Y
+
+        VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+task.spawn(function()
+        while true do
+                if autoSkipEnabled and shouldClickSkip() then
+                        pressSkip()
+                        task.wait(1) -- ØªÙ‚Ù„Ù„ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø± Ø¹Ø´Ø§Ù† ÙŠØ¶ØºØ· Ø¨Ø³Ø±Ø¹Ø©
+                end
+                task.wait(0.5)
+        end
+end)
+
+local Toggle = Tabs.Raids:AddToggle("AutoSkipCutscene", {
+    Title = "Auto Skip Cutscene",
+    Default = true,
+    Callback = function(state)
+        autoSkipEnabled = state
+    end
+})
+
+
+--============[ 1. Auto Open Chests ]============--
+
+
+local VIM = game:GetService("VirtualInputManager")
+local GuiService = game:GetService("GuiService")
+local player = game.Players.LocalPlayer
+local Gui = player:WaitForChild("PlayerGui")
+
+-- ØªØ­ÙƒÙ… Ø§Ù„ØªÙˆÙ‚Ù„Ø§Øª
+local autoFreeEnabled = false
+local autoPremiumEnabled = false
+
+local function canClick(btn)
+        return btn and btn.Visible and btn.AbsoluteSize.Magnitude > 10
+end
+
+local function isActuallyVisible(obj)
+        if not obj then return false end
+        local current = obj
+        while current and current ~= Gui do
+                local success, result = pcall(function() return current.Visible end)
+                if success and not result then
+                        return false
+                end
+                current = current.Parent
+        end
+        return obj.AbsoluteSize.Magnitude > 10
+end
+
+local function clickButton(btn)
+        local pos = btn.AbsolutePosition
+        local size = btn.AbsoluteSize
+        local inset = GuiService:GetGuiInset()
+
+        local x = pos.X + size.X / 2
+        local y = pos.Y + size.Y / 2 + inset.Y
+
+        VIM:SendMouseMoveEvent(x, y, game)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait(0.05)
+        VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+-- ðŸ”� Auto Free Chest
+task.spawn(function()
+        local interface = Gui:WaitForChild("Interface")
+        local chests = interface:WaitForChild("Chests")
+        local freeBtn = chests:WaitForChild("Free")
+        local finishBtn = chests:WaitForChild("Finish")
+
+        while true do
+                if autoFreeEnabled and isActuallyVisible(finishBtn) then
+                        if canClick(freeBtn) then
+                                clickButton(freeBtn)
+                                task.wait(7)
+                        end
+                        if canClick(finishBtn) then
+                                clickButton(finishBtn)
+                                task.wait(2)
+                        end
+                        while isActuallyVisible(finishBtn) do
+                                task.wait(1)
+                        end
+                else
+                        task.wait(1)
+                end
+        end
+end)
+
+-- ðŸ”� Auto Premium Chest
+task.spawn(function()
+        local interface = Gui:WaitForChild("Interface")
+        local chests = interface:WaitForChild("Chests")
+        local premiumBtn = chests:WaitForChild("Premium")
+        local finishBtn = chests:WaitForChild("Finish")
+
+        while true do
+                if autoPremiumEnabled and isActuallyVisible(finishBtn) then
+                        if canClick(premiumBtn) then
+                                clickButton(premiumBtn)
+                                task.wait(7)
+                        end
+                        if canClick(finishBtn) then
+                                clickButton(finishBtn)
+                                task.wait(2)
+                        end
+                        while isActuallyVisible(finishBtn) do
+                                task.wait(1)
+                        end
+                else
+                        task.wait(1)
+                end
+        end
+end)
+
+
+Tabs.Raids:AddToggle("AutoPremiumChest", {
+        Title = "Auto Premium Chest",
+        Default = false,
+        Callback = function(state)
+                autoPremiumEnabled = state
+        end
+})
+
+
+-- âœ… Ø§Ù„ØªÙˆÙ‚Ù„ÙŠÙ† Ø¨Ø§Ø³ØªØ®Ø¯Ø§Ù… Fluent UI
+Tabs.Raids:AddToggle("AutoFreeChest", {
+        Title = "Auto Free Chest",
+        Default = false,
+        Callback = function(state)
+                autoFreeEnabled = state
+        end
+})
+
+
+--//==============================\\--
+--||           ðŸ‘‘ Webhook         ||--
+--\\==============================//--
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
+local player = Players.LocalPlayer
+
+local webhookURL = "https://discord.com/api/webhooks/1465242422564098141/8AeQE9zuEvWmaVLYsrwRuolpuZ-DTO0AkOwqk_QqeXs8qVgKzPiV-JsPLEahgWGG8XJ9"
+local sendWebhook = true
+local showUsername = true
+local thumbnailURL = ""
+
+-- Toggle to control whether webhook should be sent
+Tabs.Webhook:AddToggle("SendWebhookToggle", {
+    Title = "Notify Webhook",
+    Default = true,
+    Callback = function(Value)
+        sendWebhook = Value
+    end
+})
+
+-- Toggle to display Roblox username
+Tabs.Webhook:AddToggle("DisplayUsernameToggle", {
+    Title = "Display Roblox Username",
+    Default = true,
+    Callback = function(Value)
+        showUsername = Value
+    end
+})
+
+-- Input for the webhook URL
+Tabs.Webhook:AddInput("WebhookInput", {
+    Title = "Webhook",
+    Placeholder = "https://discord.com/api/webhooks/1465242422564098141/8AeQE9zuEvWmaVLYsrwRuolpuZ-DTO0AkOwqk_QqeXs8qVgKzPiV-JsPLEahgWGG8XJ9",
+    Finished = true,
+    Callback = function(Value)
+        webhookURL = Value
+    end
+})
+
+-- Check visibility of GUI
+local function isActuallyVisible(instance)
+    if not instance then return false end
+    if not instance:IsDescendantOf(player.PlayerGui) then return false end
+    while instance and instance ~= player.PlayerGui do
+        if instance:IsA("GuiObject") and not instance.Visible then
+            return false
+        end
+        instance = instance.Parent
+    end
+    return true
+end
+
+-- Get Retry button
+local function getRetryButton()
+    local interface = player:FindFirstChild("PlayerGui") and player.PlayerGui:FindFirstChild("Interface")
+    local rewards = interface and interface:FindFirstChild("Rewards")
+    local rewardsMain = rewards and rewards:FindFirstChild("Main")
+    local retryBtn = rewardsMain
+        and rewardsMain:FindFirstChild("Info")
+        and rewardsMain.Info:FindFirstChild("Main")
+        and rewardsMain.Info.Main:FindFirstChild("Buttons")
+        and rewardsMain.Info.Main.Buttons:FindFirstChild("Retry")
+    return retryBtn
+end
+
+-- Get GUI text value
+local function getText(path)
+    local node = player:FindFirstChild("PlayerGui")
+    for _, part in ipairs(string.split(path, ".")) do
+        if node then
+            node = node:FindFirstChild(part)
+        end
+    end
+    return node and node.Text or "0"
+end
+
+-- Get items and stats panels
+local function getItems()
+    local gui = player:FindFirstChild("PlayerGui")
+    local interface = gui and gui:FindFirstChild("Interface")
+    local rewards = interface and interface:FindFirstChild("Rewards")
+    local main = rewards and rewards:FindFirstChild("Main")
+    local info = main and main:FindFirstChild("Info")
+    local infoMain = info and info:FindFirstChild("Main")
+    local items = infoMain and infoMain:FindFirstChild("Items")
+    local stats = infoMain and infoMain:FindFirstChild("Stats")
+    return items, stats
+end
+
+
+local lastMissionTime = nil
+
+
+task.spawn(function()
+    while true do
+        local retryBtn = getRetryButton()
+        local items, stats = getItems()
+        if isActuallyVisible(retryBtn) and stats and sendWebhook and webhookURL ~= "" then
+            local currentTime = getText("Interface.Rewards.Main.Info.Main.Stats.Time_Taken.Amount")
+            if currentTime ~= "0" and currentTime ~= lastMissionTime then
+                lastMissionTime = currentTime
+
+                local gold = getText("Interface.Rewards.Main.Info.Main.Items.Gold.Main.Inner.Quantity")
+                local xp = getText("Interface.Rewards.Main.Info.Main.Items.XP.Main.Inner.Quantity")
+                local bp_xp = getText("Interface.Rewards.Main.Info.Main.Items.BP_XP.Main.Inner.Quantity")
+                local gems = getText("Interface.Rewards.Main.Info.Main.Items.Gems.Main.Inner.Quantity")
+                local serum = getText("Interface.Rewards.Main.Info.Main.Items.Serum.Main.Inner.Quantity")
+                local common = getText("Interface.Rewards.Main.Info.Main.Items.Common_Perk.Main.Inner.Quantity")
+                local secret = getText("Interface.Rewards.Main.Info.Main.Items.Secret_Perk.Main.Inner.Quantity")
+                local epic = getText("Interface.Rewards.Main.Info.Main.Items.Epic_Perk.Main.Inner.Quantity")
+                local prestige = getText("Interface.Rewards.Main.Info.Main.Items.Prestige_Scroll.Main.Inner.Quantity")
+                local mythical = getText("Interface.Rewards.Main.Info.Main.Items.Mythical_Perk.Main.Inner.Quantity")
+
+                local damage = getText("Interface.Rewards.Main.Info.Main.Stats.Damage_Dealt.Amount")
+                local kills = getText("Interface.Rewards.Main.Info.Main.Stats.Titans_Killed.Amount")
+                local crits = getText("Interface.Rewards.Main.Info.Main.Stats.Critical_Hits.Amount")
+
+                local timeString = os.date("%d-%b-%Y %I:%M %p")
+
+                local fields = {
+                    {name = "**User:**", value = tostring(showUsername and player.Name or "Disabled"), inline = false},
+                    {name = "**Stats:**", value = string.format(
+                        "%s Time Taken\n%s Damage Dealt\n%s Titan Kills\n%s Critical Hits", currentTime, damage, kills, crits
+                    ), inline = true},
+                    {name = "**Rewards:**", value = string.format(
+                        "%s Gold\n%s XP\n%s Gems", gold, xp, gems
+                    ), inline = true},
+                    {name = "**Drops:**", value = string.format(
+                        "BP XP: %s\nCommon: %s\nSecret: %s\nEpic: %s\nPrestige: %s", bp_xp, common, secret, epic, prestige
+                    ), inline = true},
+                    {name = "**Special Rewards:**", value = string.format(
+                        "Serum: %s\nMythical: %s", serum, mythical
+                    ), inline = false}
+                }
+
+                local embed = {
+                    title = "AOT:R Rewards Logger",
+                    thumbnail = { url = thumbnailURL },
+                    fields = fields,
+                    footer = { text = "Sent at: " .. timeString }
+                }
+
+                local data = {
+                    content = ((tonumber(serum) or 0) > 0 or (tonumber(mythical) or 0) > 0) and "@everyone" or nil,
+                    embeds = {embed}
+                }
+
+                request({
+                    Url = webhookURL,
+                    Method = "POST",
+                    Headers = {["Content-Type"] = "application/json"},
+                    Body = HttpService:JSONEncode(data)
+                })
+            end
+        end
+        task.wait(1)
+    end
+end)
+
+
+
+SaveManager:SetLibrary(Fluent)
+InterfaceManager:SetLibrary(Fluent)
+
+InterfaceManager:BuildInterfaceSection(Tabs.Settings)
+SaveManager:BuildConfigSection(Tabs.Settings)
+SaveManager:LoadAutoloadConfig()
+
